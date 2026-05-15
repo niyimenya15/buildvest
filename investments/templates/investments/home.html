@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static money %}
+
+{% block title %}BuildVest - Mobile Equipment Investments{% endblock %}
+
+{% block content %}
+<main class="bv-mobile-home" data-mobile-home data-equipment-api="{% url 'investments:api_equipment' %}">
+  <div class="bv-phone-shell">
+    <header class="bv-app-head">
+      <a class="bv-mini-brand" href="{% url 'investments:home' %}">
+        <span class="brand-mark brand-mark-img logo-mark"><img src="{% static 'img/buildvest-logo-icon.png' %}" alt="BuildVest"></span>
+        <small>BuildVest</small>
+      </a>
+      <div class="bv-head-actions">
+        <button type="button" class="bv-lang-icon" data-lang-toggle aria-label="Change language">EN</button>
+        <div class="public-auth-menu" data-public-auth-menu>
+          <button type="button" class="public-auth-toggle" data-public-auth-toggle aria-label="Open login and register links">👤</button>
+          <div class="public-auth-panel" data-public-auth-panel hidden>
+            <a href="{% url 'accounts:register' %}"><span>＋</span><b>Register</b></a>
+            <a href="{% url 'accounts:login' %}"><span>↗</span><b>Login</b></a>
+          </div>
+        </div>
+        <button type="button" data-open-carebot aria-label="Open help">?</button>
+      </div>
+    </header>
+
+    <section class="bv-balance-card" data-tilt-card>
+      <div class="bv-balance-glow one"></div>
+      <div class="bv-balance-glow two"></div>
+      <small>Start earning with equipment shares</small>
+      <strong data-home-preview-price>TZS 30,000</strong>
+      <p>minimum investment</p>
+      <div class="bv-action-row">
+        <a href="{% url 'investments:help_center' %}"><span>🏢</span><b>Company<br>Profile</b></a>
+        <a href="{% url 'accounts:register' %}"><span>＋</span><b>Create<br>Account</b></a>
+        <a href="{% url 'investments:wallet_recharge' %}"><span>💳</span><b>Recharge<br>Wallet</b></a>
+        <a href="{% url 'investments:equipment_list' %}"><span>↗</span><b>Invest<br>Now</b></a>
+      </div>
+    </section>
+
+    <section class="bv-hero-slider" data-home-slider>
+      <a class="bv-slide is-active" href="{% url 'investments:equipment_list' %}">
+        <img data-home-preview-image src="{% static 'img/construction-equipment.png' %}" alt="BuildVest construction equipment">
+        <div class="bv-slide-copy">
+          <h1>Build wealth with machines</h1>
+          <span>Recharge wallet · buy shares fast</span>
+        </div>
+      </a>
+      <a class="bv-slide" href="{% url 'investments:feedbacks' %}">
+        <img src="{% static 'img/construction-equipment.png' %}" alt="Investor feedback">
+        <div class="bv-slide-copy">
+          <h1>Real investor feedback</h1>
+          <span>Read stories and share proof optional</span>
+        </div>
+      </a>
+      <a class="bv-slide" href="https://wa.me/255714464882?text=Hello%20BuildVest%20Care%2C%20I%20need%20help" target="_blank" rel="noopener">
+        <img src="{% static 'img/construction-equipment.png' %}" alt="WhatsApp support">
+        <div class="bv-slide-copy">
+          <h1>Need help?</h1>
+          <span>Talk to BuildVest on WhatsApp</span>
+        </div>
+      </a>
+      <div class="bv-slider-dots" data-home-dots></div>
+    </section>
+
+    <nav class="bv-category-tabs" aria-label="Investment categories">
+      <button class="is-active" type="button" data-home-filter="all">All</button>
+      <button type="button" data-home-filter="starter">Starter</button>
+      <button type="button" data-home-filter="popular">Popular</button>
+      <button type="button" data-home-filter="vip">VIP</button>
+      <button type="button" data-home-filter="high">High Value</button>
+    </nav>
+
+    <section class="bv-quick-card">
+      <div>
+        <small>Live preview</small>
+        <strong data-home-preview-name>Equipment shares</strong>
+      </div>
+      <div class="bv-share-mini">
+        <button type="button" data-home-share-minus>-</button>
+        <input type="number" min="1" value="1" data-home-shares aria-label="Shares">
+        <button type="button" data-home-share-plus>+</button>
+      </div>
+      <div class="bv-return-strip">
+        <span><small>Daily</small><b data-home-estimate-daily>TZS 0</b></span>
+        <span><small>Weekly</small><b data-home-estimate-weekly>TZS 0</b></span>
+        <span><small>Monthly</small><b data-home-estimate-monthly>TZS 0</b></span>
+      </div>
+    </section>
+
+    <section class="bv-equipment-feed" data-home-feed>
+      {% for item in featured_equipment|slice:":8" %}
+        <article class="bv-feed-card" data-equipment-card data-slug="{{ item.slug }}" data-tier="{% if item.price_per_share <= 80000 %}starter{% elif item.price_per_share <= 150000 %}popular{% elif item.price_per_share <= 200000 %}vip{% else %}high{% endif %}">
+          <a class="bv-feed-image" href="{{ item.get_absolute_url }}">
+            {% if item.image %}
+              <img src="{{ item.image.url }}" alt="{{ item.name }}">
+            {% else %}
+              <img src="{% static 'img/construction-equipment.png' %}" alt="{{ item.name }}">
+            {% endif %}
+            <span>{{ item.daily_interest_rate|pct }} daily</span>
+          </a>
+          <div class="bv-feed-body">
+            <div>
+              <small>{{ item.category.name|default:'Equipment' }}</small>
+              <h2>{{ item.name }}</h2>
+            </div>
+            <p>{{ item.description|default:'Equipment investment with admin-posted daily returns.'|truncatechars:58 }}</p>
+            <div class="bv-feed-meta">
+              <b>{{ item.price_per_share|currency }}</b>
+              <span>{{ item.available_slots }} slots</span>
+            </div>
+            <a class="bv-invest-pill" href="{{ item.get_absolute_url }}">Invest</a>
+          </div>
+        </article>
+      {% empty %}
+        <article class="bv-feed-card empty">
+          <div class="bv-feed-body">
+            <h2>Equipment coming soon</h2>
+            <p>Admin can add machines from the control panel.</p>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+
+    <section class="bv-feedback-slider-card" data-feedback-slider>
+      <div class="bv-feedback-head">
+        <div><small>Community trust</small><strong>Investor feedback</strong></div>
+        <a href="{% url 'investments:feedbacks' %}">View all</a>
+      </div>
+      <div class="bv-feedback-track">
+        {% for story in feedbacks|slice:":6" %}
+          <article class="bv-feedback-slide {% if forloop.first %}is-active{% endif %}" data-feedback-slide>
+            {% if story.reference_image %}<img src="{{ story.reference_image.url }}" alt="{{ story.display_name }} feedback reference">{% endif %}
+            <p>“{{ story.short_message }}”</p>
+            <strong>{{ story.display_name }}</strong>
+            <small>{{ story.created_at|date:'M d, Y' }}</small>
+          </article>
+        {% empty %}
+          <article class="bv-feedback-slide is-active" data-feedback-slide>
+            <p>Share your experience. Transaction reference image is optional and appears after admin approval.</p>
+            <strong>BuildVest community</strong>
+            <small>Approved stories show here</small>
+          </article>
+        {% endfor %}
+      </div>
+      <div class="bv-feedback-dots" data-feedback-dots></div>
+    </section>
+
+    <section class="bv-whatsapp-card">
+      <span>☘</span>
+      <div><strong>WhatsApp Support</strong><small>Questions about payments, withdrawals, or your account?</small></div>
+      <a href="https://wa.me/255714464882?text=Hello%20BuildVest%20Care%2C%20I%20need%20help" target="_blank" rel="noopener">Chat</a>
+    </section>
+
+    <div class="bv-bottom-spacer"></div>
+
+    <nav class="bv-bottom-nav bv-bottom-nav-compact" aria-label="Mobile app navigation">
+      <a class="is-active" href="{% url 'investments:home' %}"><span>⌂</span><small>Home</small></a>
+      <a href="{% url 'investments:equipment_list' %}"><span>▰</span><small>Invest</small></a>
+      <a href="{% url 'investments:wallet_recharge' %}"><span>＋</span><small>Recharge</small></a>
+      <a href="{% url 'accounts:login' %}"><span>◉</span><small>Mine</small></a>
+    </nav>
+  </div>
+</main>
+{% endblock %}

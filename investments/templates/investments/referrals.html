@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load money %}
+{% block title %}Referrals - BuildVest{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>Referral center</h1><p class="section-subtitle">Share your invite link, earn 10% when your referral buys verified shares, and unlock TZS 500,000 after 50 verified referrals.</p></div></section>
+<section class="section"><div class="container">
+  <div class="grid grid-3">
+    <div class="stat-card"><span>Verified Referrals</span><strong>{{ profile.verified_referrals_count }} / 50</strong></div>
+    <div class="stat-card"><span>Instant Referral Earnings</span><strong>{{ profile.referral_earnings|currency }}</strong></div>
+    <div class="stat-card"><span>Milestone Bonus</span><strong>{% if profile.referral_milestone_paid %}Paid{% else %}{{ 500000|currency }}{% endif %}</strong></div>
+  </div>
+
+  <div class="green-info-card referral-green-guide" style="margin-top:24px">
+    <div>
+      <strong>How to get the TZS 500,000 bonus</strong>
+      <span>Invite friends using your referral link. When 50 people join through your code and each buys shares verified by admin, the system credits your TZS 500,000 milestone bonus.</span>
+    </div>
+    <button type="button" class="btn btn-success" data-referral-guide>Show Bonus Guide</button>
+  </div>
+
+  <div class="card card-pad" style="margin-top:24px">
+    <h3>Your shareable invite link</h3>
+    <p class="muted">Copy or share this full link. New users who register through it will be attached to your referral code automatically.</p>
+    <div class="copy-box"><input id="refLink" value="{{ referral_link }}" readonly><button type="button" class="btn btn-dark" data-copy="#refLink">Copy Link</button></div>
+    <div class="share-actions">
+      <a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/?text={{ referral_link|urlencode }}">Share on WhatsApp</a>
+      <a class="btn btn-soft" href="sms:?&body={{ referral_link|urlencode }}">Share by SMS</a>
+      <button type="button" class="btn btn-soft" data-share-referral data-share-url="{{ referral_link }}" data-share-text="Join BuildVest using my referral link and invest in equipment shares.">Share</button>
+      <button type="button" class="btn btn-dark" data-copy="#refCode">Copy Code</button>
+    </div>
+    <p class="muted">Referral code: <strong id="refCode">{{ profile.referral_code }}</strong></p>
+    <div class="progress"><span style="width:{{ profile.milestone_progress_percent }}%"></span></div>
+  </div>
+
+  <div class="card card-pad" style="margin-top:24px">
+    <h3>Referral earning rules</h3>
+    <div class="rules-grid">
+      <div><strong>1</strong><span>Your friend registers using your referral link or code.</span></div>
+      <div><strong>2</strong><span>Your friend buys equipment shares and submits payment proof.</span></div>
+      <div><strong>3</strong><span>Admin verifies the investment. You instantly receive 10% referral bonus in your wallet.</span></div>
+      <div><strong>4</strong><span>That 10% bonus can be requested from your wallet immediately after it is credited.</span></div>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:24px">
+    <div class="card card-pad"><h3>Recent referrals</h3><div class="table-wrap"><table><thead><tr><th>User</th><th>Status</th><th>Joined</th></tr></thead><tbody>{% for invite in invites %}<tr><td>{{ invite.referred_user.username }}</td><td><span class="badge">{{ invite.get_status_display }}</span></td><td>{{ invite.created_at|date:'M d, Y' }}</td></tr>{% empty %}<tr><td colspan="3">No referrals yet.</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card card-pad"><h3>Referral bonuses</h3><div class="table-wrap"><table><thead><tr><th>User</th><th>Investment</th><th>Bonus</th></tr></thead><tbody>{% for bonus in bonuses %}<tr><td>{{ bonus.referred_user.username }}</td><td>{{ bonus.investment.amount|currency }}</td><td>{{ bonus.amount|currency }}</td></tr>{% empty %}<tr><td colspan="3">No bonuses yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+</div></section>
+<div class="green-toast" data-referral-toast hidden></div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'investments/staff/base_staff.html' %}
+{% load money %}
+{% block title %}Admin Control - BuildVest{% endblock %}
+{% block staff_content %}
+<div class="section-head"><div><h1 class="section-title">Admin Control</h1><p class="section-subtitle">Approve investments, post daily returns, manage equipment and withdrawals.</p></div><a class="btn btn-primary" href="{% url 'investments:staff_allocations' %}">Post Daily Allocations</a></div>
+<div class="grid grid-3">
+  <div class="stat-card"><span>Total Users</span><strong>{{ totals.users }}</strong></div>
+  <div class="stat-card"><span>Equipment</span><strong>{{ totals.equipment }}</strong></div>
+  <div class="stat-card"><span>Pending Recharges</span><strong>{{ totals.pending_recharges }}</strong><a class="btn btn-sm btn-soft" href="{% url 'investments:staff_recharges' %}">Review</a></div>
+  <div class="stat-card"><span>Investment Requests</span><strong>{{ totals.pending_investments }}</strong></div>
+  <div class="stat-card"><span>Active Investments</span><strong>{{ totals.active_investments }}</strong></div>
+  <div class="stat-card"><span>Pending Withdrawals</span><strong>{{ totals.pending_withdrawals }}</strong></div>
+  <div class="stat-card"><span>User Wallets</span><strong>{{ totals.wallet_total|currency }}</strong></div>
+  <div class="stat-card"><span>Open Support</span><strong>{{ totals.open_support }}</strong><a class="btn btn-sm btn-soft" href="{% url 'investments:staff_support' %}">Open Chat</a></div>
+  <div class="stat-card"><span>Unread Support</span><strong>{{ totals.unread_support }}</strong></div>
+</div>
+<div class="grid grid-2" style="margin-top:24px">
+  <div class="card card-pad"><h3>Pending recharges</h3><div class="table-wrap"><table><thead><tr><th>User</th><th>Amount</th><th>Method</th><th></th></tr></thead><tbody>{% for item in pending_recharges %}<tr><td>{{ item.user.username }}</td><td>{{ item.amount|currency }}</td><td>{{ item.payment_agent_label }}</td><td><a class="btn btn-sm btn-soft" href="{% url 'investments:staff_recharges' %}">Review</a></td></tr>{% empty %}<tr><td colspan="4">No pending recharges.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card card-pad"><h3>Pending investments</h3><div class="table-wrap"><table><thead><tr><th>User</th><th>Equipment</th><th>Amount</th><th></th></tr></thead><tbody>{% for inv in pending_investments %}<tr><td>{{ inv.user.username }}</td><td>{{ inv.equipment.name }}</td><td>{{ inv.amount|currency }}</td><td><a class="btn btn-sm btn-soft" href="{% url 'investments:staff_investments' %}">Review</a></td></tr>{% empty %}<tr><td colspan="4">No pending investments.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card card-pad"><h3>Pending withdrawals</h3><div class="table-wrap"><table><thead><tr><th>User</th><th>Amount</th><th>Method</th><th></th></tr></thead><tbody>{% for item in pending_withdrawals %}<tr><td>{{ item.user.username }}</td><td>{{ item.amount|currency }}</td><td>{{ item.method }}</td><td><a class="btn btn-sm btn-soft" href="{% url 'investments:staff_withdrawals' %}">Review</a></td></tr>{% empty %}<tr><td colspan="4">No pending withdrawals.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

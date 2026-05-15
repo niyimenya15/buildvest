@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load money %}
+{% block title %}Wallet - BuildVest{% endblock %}
+{% block content %}
+<section class="mobile-inner-shell wallet-app-screen pro-wallet-screen">
+  <div class="mobile-page-head compact">
+    <a class="round-back" href="{% url 'investments:dashboard' %}">←</a>
+    <div><small>BuildVest</small><strong>Wallet</strong></div>
+    <a class="wallet-chip" href="{% url 'investments:wallet_recharge' %}">Recharge</a>
+  </div>
+
+  <div class="wallet-showcase-card compact-wallet-card">
+    <small>Available Balance (TZS)</small>
+    <strong>{{ user.profile.wallet_balance|currency }}</strong>
+    <div class="quick-actions-pro compact-actions">
+      <a href="{% url 'investments:wallet_recharge' %}"><span>＋</span><b>Recharge</b></a>
+      <a href="{% url 'investments:request_withdrawal' %}"><span>↗</span><b>Withdraw</b></a>
+      <a href="{% url 'investments:equipment_list' %}"><span>🏗️</span><b>Invest</b></a>
+    </div>
+  </div>
+
+  <div class="wallet-mini-grid">
+    <div class="wallet-mini-card"><span>Withdrawable Now</span><strong>{{ withdrawable|currency }}</strong></div>
+    <div class="wallet-mini-card"><span>Minimum Payout</span><strong>{{ minimum_withdrawal|currency }}</strong></div>
+  </div>
+
+  {% if recharges %}
+    <div class="app-feed-panel">
+      <div class="panel-head slim"><h3>Recharge requests</h3><a href="{% url 'investments:wallet_recharge' %}">New</a></div>
+      <div class="app-feed-list">
+        {% for item in recharges %}
+          <a class="app-feed-item" href="{% if item.status == 'awaiting_payment' %}{% url 'investments:wallet_recharge_detail' item.order_reference %}{% else %}#{% endif %}">
+            <span class="feed-icon">＋</span>
+            <div><strong>{{ item.amount|currency }}</strong><small>{{ item.payment_agent_label }} · {{ item.order_reference }}</small></div>
+            <em>{{ item.get_status_display }}</em>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="app-feed-panel">
+    <div class="panel-head slim"><h3>Withdrawals</h3><a href="{% url 'investments:request_withdrawal' %}">Request</a></div>
+    <div class="app-feed-list">
+      {% for item in withdrawals %}
+        <div class="app-feed-item">
+          <span class="feed-icon">↗</span>
+          <div><strong>{{ item.amount|currency }}</strong><small>{{ item.get_method_display }} · {{ item.account_number }} · {{ item.created_at|date:'M d' }}</small></div>
+          <em>{{ item.get_status_display }}</em>
+        </div>
+      {% empty %}
+        <div class="empty-mobile-card"><strong>No withdrawals yet</strong><span>Your payout requests will appear here.</span></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="app-feed-panel">
+    <div class="panel-head slim"><h3>Wallet activity</h3><span>Latest</span></div>
+    <div class="app-feed-list">
+      {% for tx in transactions %}
+        <div class="app-feed-item">
+          <span class="feed-icon">{% if tx.direction == 'credit' %}＋{% else %}−{% endif %}</span>
+          <div><strong>{{ tx.get_transaction_type_display }}</strong><small>{{ tx.description|truncatechars:64 }}</small></div>
+          <em class="{% if tx.direction == 'credit' %}amount-positive{% endif %}">{{ tx.amount|currency }}</em>
+        </div>
+      {% empty %}
+        <div class="empty-mobile-card"><strong>No wallet activity yet</strong></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

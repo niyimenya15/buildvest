@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load money %}
+{% block title %}Profile - BuildVest{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>Profile</h1>
+    <p class="section-subtitle">
+      {% if user.is_staff %}
+        Manage your admin account information.
+      {% else %}
+        Manage your account. Withdrawal receiving details are entered when requesting a payout.
+      {% endif %}
+    </p>
+  </div>
+</section>
+<section class="section"><div class="container grid grid-2">
+  <div class="card card-pad">
+    <span class="badge">Account</span>
+    <h3>{{ user.get_full_name|default:user.username }}</h3>
+    <p class="muted">Phone login: {{ user.username }}</p>
+    <div class="metric-row">
+      <div class="metric"><small>Primary Phone</small><strong>{{ user.profile.phone|default:'Not set' }}</strong></div>
+      <div class="metric"><small>City</small><strong>{{ user.profile.city|default:'Not set' }}</strong></div>
+      {% if user.is_staff %}
+        <div class="metric"><small>Role</small><strong>Administrator</strong></div>
+        <div class="metric"><small>Workspace</small><strong>Operations</strong></div>
+      {% else %}
+        <div class="metric"><small>Wallet</small><strong>{{ user.profile.wallet_balance|currency }}</strong></div>
+        <div class="metric"><small>Status</small><strong>Investor</strong></div>
+      {% endif %}
+    </div>
+    {% if user.is_staff %}
+      <a class="btn btn-primary" href="{% url 'investments:staff_dashboard' %}">Admin Control</a>
+    {% else %}
+      <a class="btn btn-primary" href="{% url 'investments:dashboard' %}">Back to Dashboard</a>
+    {% endif %}
+  </div>
+
+  <div class="card card-pad">
+    <span class="badge">Profile details</span>
+    <h3>Basic information</h3>
+    <p class="muted">Keep your phone and city updated.</p>
+    <form method="post" enctype="multipart/form-data" class="form-grid">{% csrf_token %}
+      {% for field in form %}
+        <div class="form-row">
+          <label>{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<small class="helptext">{{ field.help_text }}</small>{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">Save Profile</button>
+    </form>
+  </div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,26 @@
+
+{% load static money %}
+<div class="card equipment-card equipment-card-app">
+  <a href="{{ equipment.get_absolute_url }}" class="equipment-media-link">
+    <div class="equipment-media">
+      {% if equipment.image %}<img src="{{ equipment.image.url }}" alt="{{ equipment.name }}">{% else %}<img src="{% static 'img/construction-equipment.png' %}" alt="{{ equipment.name }}">{% endif %}
+      <span class="floating-badge">{{ equipment.daily_interest_rate|pct }} daily</span>
+    </div>
+  </a>
+  <div class="card-pad equipment-content">
+    <div class="equipment-title-row">
+      <div>
+        <span class="badge">{{ equipment.badge|default:'Daily returns' }}</span>
+        <h3><a href="{{ equipment.get_absolute_url }}">{{ equipment.name }}</a></h3>
+      </div>
+      <span class="risk-pill">{{ equipment.get_risk_level_display }}</span>
+    </div>
+    <p class="muted clamp-2">{{ equipment.description|default:'Equipment investment opportunity.' }}</p>
+    <div class="metric-strip">
+      <div><small>Share</small><strong>{{ equipment.price_per_share|currency }}</strong></div>
+      <div><small>Daily</small><strong>{{ equipment.daily_return_per_share|currency }}</strong></div>
+      <div><small>Payout</small><strong>TZS 20k+</strong></div>
+    </div>
+    <a class="btn btn-primary btn-block" href="{{ equipment.get_absolute_url }}">Invest Now</a>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load money %}
+{% block title %}Recharge Wallet - BuildVest{% endblock %}
+{% block content %}
+<section class="mobile-inner-shell recharge-screen">
+  <div class="mobile-page-head compact">
+    <a class="round-back" href="{% url 'investments:withdrawals' %}">←</a>
+    <div><small>Wallet</small><strong>Recharge Account</strong></div>
+    <span class="wallet-chip">{{ user.profile.wallet_balance|currency }}</span>
+  </div>
+
+  <div class="recharge-hero">
+    <small>Add money to your BuildVest account</small>
+    <strong>Recharge once. Invest anytime.</strong>
+    <p>Your money is credited after admin verifies the transaction proof.</p>
+  </div>
+
+  {% if pending_recharges %}
+    <div class="pending-strip-list">
+      {% for item in pending_recharges %}
+        <a class="pending-strip" href="{% url 'investments:wallet_recharge_detail' item.order_reference %}">
+          <div><strong>{{ item.amount|currency }}</strong><small>{{ item.get_status_display }} • {{ item.order_reference }}</small></div><span>Continue</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" class="recharge-form-card">
+    {% csrf_token %}
+    <label class="form-row-pro">
+      <span>{{ form.amount.label }}</span>
+      {{ form.amount }}
+      {% if form.amount.errors %}<small class="form-error">{{ form.amount.errors }}</small>{% endif %}
+    </label>
+
+    <div class="buy-step-title"><span>2</span><div><strong>Select payment method</strong><small>Use one approved Tanzanian agent.</small></div></div>
+    <div class="method-grid recharge-methods">
+      <label class="method-card mpesa"><input type="radio" name="payment_method" value="mpesa" required><div class="method-top"><div class="pay-logo mpesa-logo">M-Pesa</div><div class="check-dot"></div></div><strong>M-Pesa</strong><div class="agent-number">0790439494</div><div class="agent-name">Rose Robeto Chaula</div></label>
+      <label class="method-card yas"><input type="radio" name="payment_method" value="yas_tigo_pesa" required><div class="method-top"><div class="pay-logo yas-logo">YAS</div><div class="check-dot"></div></div><strong>Mix by Yas / Tigo Pesa</strong><div class="agent-number">0714464882</div><div class="agent-name">Paskali Simon Mkalanga</div></label>
+      <label class="method-card airtel"><input type="radio" name="payment_method" value="airtel_money" required><div class="method-top"><div class="pay-logo airtel-logo">airtel</div><div class="check-dot"></div></div><strong>Airtel Money</strong><div class="agent-number">0666287157</div><div class="agent-name">Sabrina Abdallah Nzige</div></label>
+    </div>
+    {% if form.payment_method.errors %}<small class="form-error">{{ form.payment_method.errors }}</small>{% endif %}
+    <button class="btn btn-primary btn-block" type="submit">Continue to Instructions</button>
+  </form>
+</section>
+<script>
+document.querySelectorAll('.recharge-methods .method-card').forEach(card=>{card.addEventListener('click',()=>{document.querySelectorAll('.recharge-methods .method-card').forEach(c=>c.classList.remove('is-selected'));card.classList.add('is-selected');card.querySelector('input').checked=true;});});
+</script>
+{% endblock %}

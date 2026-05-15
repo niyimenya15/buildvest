@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load money %}
+{% block title %}Recharge Requests - BuildVest{% endblock %}
+{% block content %}
+<section class="staff-page-section">
+  <div class="staff-page-head"><div><span class="badge">Admin</span><h1>Wallet Recharge Requests</h1><p>Approve verified deposits so investors can buy shares from their wallet.</p></div></div>
+  <div class="card card-pad app-panel">
+    <div class="panel-head"><h3>Recharge queue</h3><a class="mini-link" href="?status=pending">Pending only</a></div>
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>User</th><th>Amount</th><th>Method</th><th>Proof</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for item in recharges %}
+            <tr>
+              <td><strong>{{ item.user.get_full_name|default:item.user.username }}</strong><br><small>{{ item.order_reference }}</small></td>
+              <td>{{ item.amount|currency }}</td>
+              <td>{{ item.payment_agent_label }}<br><small>{{ item.payment_agent_phone }} · {{ item.payment_agent_name }}</small></td>
+              <td>{% if item.payment_proof %}<a href="{{ item.payment_proof.url }}" target="_blank">Open proof</a>{% endif %}<br><small>{{ item.payment_reference|default:'No reference' }}</small><br><small>{{ item.transaction_message|truncatechars:80 }}</small></td>
+              <td><span class="badge">{{ item.get_status_display }}</span></td>
+              <td>
+                {% if item.status == 'pending' %}
+                  <form method="post" action="{% url 'investments:staff_approve_recharge' item.pk %}" style="display:inline">{% csrf_token %}<button class="btn btn-sm btn-primary">Approve</button></form>
+                  <form method="post" action="{% url 'investments:staff_reject_recharge' item.pk %}" style="display:inline">{% csrf_token %}<button class="btn btn-sm btn-soft">Reject</button></form>
+                {% else %}
+                  <small>No action</small>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6">No recharge requests found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

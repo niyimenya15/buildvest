@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load money %}
+{% block title %}User Feedback - BuildVest{% endblock %}
+{% block content %}
+<section class="staff-page">
+  <div class="section-head split-head">
+    <div>
+      <span class="badge">Admin Control</span>
+      <h1>User Feedback</h1>
+      <p class="section-subtitle">Review investor feedback and choose which stories appear publicly.</p>
+    </div>
+    <div class="staff-filter-row">
+      <a class="btn btn-soft" href="{% url 'investments:staff_feedbacks' %}">All</a>
+      <a class="btn btn-soft" href="?status=pending">Pending</a>
+      <a class="btn btn-soft" href="?status=approved">Approved</a>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <table class="data-table">
+      <thead><tr><th>Investor</th><th>Feedback</th><th>Reference</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for item in feedbacks %}
+          <tr>
+            <td><strong>{{ item.display_name }}</strong><br><small>{{ item.phone|default:'No phone' }} · {{ item.created_at|date:'M d, Y H:i' }}</small></td>
+            <td>{{ item.message }}</td>
+            <td>{% if item.reference_image %}<a class="mini-link" href="{{ item.reference_image.url }}" target="_blank">Open image</a>{% else %}<small>No image</small>{% endif %}</td>
+            <td><span class="status-pill status-{{ item.status }}">{{ item.get_status_display }}</span>{% if item.is_featured %}<br><small>Featured</small>{% endif %}</td>
+            <td>
+              {% if item.status != 'approved' %}
+                <form method="post" action="{% url 'investments:staff_approve_feedback' item.pk %}" class="inline-form">
+                  {% csrf_token %}
+                  <label class="mini-check"><input type="checkbox" name="is_featured"> Featured</label>
+                  <button class="btn btn-small btn-primary" type="submit">Approve</button>
+                </form>
+              {% endif %}
+              {% if item.status != 'rejected' %}
+                <form method="post" action="{% url 'investments:staff_reject_feedback' item.pk %}" class="inline-form">
+                  {% csrf_token %}
+                  <button class="btn btn-small btn-danger" type="submit">Reject</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">No feedback yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Notifications - BuildVest{% endblock %}
+{% block content %}
+<section class="app-hero-card compact notification-hero-card">
+  <div>
+    <span class="eyebrow dark">Live updates</span>
+    <h1>Notifications</h1>
+    <p>Investment approvals, daily allocations, referrals and withdrawals. Swipe left on any item to delete it.</p>
+  </div>
+  <div class="notification-action-row">
+    <form method="post" action="{% url 'investments:notifications_mark_read' %}">{% csrf_token %}<button class="btn btn-soft" type="submit">Mark read</button></form>
+    <form method="post" action="{% url 'investments:notifications_clear' %}">{% csrf_token %}<button class="btn btn-danger" type="submit">Clear all</button></form>
+  </div>
+</section>
+
+<section class="card card-pad app-panel notifications-panel">
+  <div class="mobile-list notification-swipe-list">
+    {% for item in notifications %}
+      <div class="notification-swipe-row {% if not item.is_read %}is-unread{% endif %}" data-notification-row data-delete-url="{% url 'investments:notification_delete' item.pk %}">
+        <form class="notification-delete-form" method="post" action="{% url 'investments:notification_delete' item.pk %}">
+          {% csrf_token %}
+          <button type="submit" data-notification-delete>Delete</button>
+        </form>
+        <div class="list-item notification-row-card {% if not item.is_read %}is-unread{% endif %}">
+          <div><strong>{{ item.title }}</strong><small>{{ item.message }} • {{ item.created_at|timesince }} ago</small></div>
+          <span class="badge badge-{{ item.level }}">{{ item.get_level_display }}</span>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty-state" data-notification-empty><strong>No notifications</strong><span>New activity will appear here.</span></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

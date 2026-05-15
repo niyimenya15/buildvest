@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Help Center - BuildVest{% endblock %}
+{% block content %}
+<section class="help-hero">
+  <div class="container help-hero-grid">
+    <div>
+      <span class="badge badge-green">Customer Care</span>
+      <h1>BuildVest Help Center</h1>
+      <p class="section-subtitle">Learn how BuildVest works, how to invest, how manual payments are verified, and how withdrawals start from TZS 20,000.</p>
+      <button class="btn btn-primary" type="button" data-open-carebot>Ask Customer Care</button>
+    </div>
+    <div class="help-quick-card">
+      <strong>Need a quick answer?</strong>
+      <p>Tap the chat button and ask about investing, payments, pending orders, withdrawals, or referral rewards.</p>
+      <div class="help-chip-row">
+        <button type="button" data-chat-suggestion="How do I invest?">How do I invest?</button>
+        <button type="button" data-chat-suggestion="How do I pay?">How do I pay?</button>
+        <button type="button" data-chat-suggestion="When can I withdraw?">Withdrawals</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section help-section">
+  <div class="container help-role-grid">
+    <article class="help-role-card">
+      <span class="help-role-icon">🌍</span>
+      <h3>New visitors</h3>
+      <p>Understand what BuildVest is and how to create an account using your phone number.</p>
+    </article>
+    <article class="help-role-card">
+      <span class="help-role-icon">👤</span>
+      <h3>Investors</h3>
+      <p>Learn the investment flow, manual payment process, pending payments, withdrawals, and referral rewards.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section help-articles-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="badge">Investor Instructions</span>
+        <h2 class="section-title">Guides users can read anytime</h2>
+      </div>
+    </div>
+
+    <div class="help-article-group">
+      <h3>Public basics</h3>
+      <div class="help-article-list">
+        {% for article in grouped.public %}
+          <details class="help-article-card" {% if forloop.first %}open{% endif %}>
+            <summary>{{ article.title }} <span>{{ article.summary }}</span></summary>
+            <p>{{ article.content }}</p>
+          </details>
+        {% empty %}
+          <p class="muted">No public guides yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="help-article-group">
+      <h3>Investor instructions</h3>
+      <div class="help-article-list">
+        {% for article in grouped.investor %}
+          <details class="help-article-card">
+            <summary>{{ article.title }} <span>{{ article.summary }}</span></summary>
+            <p>{{ article.content }}</p>
+          </details>
+        {% empty %}
+          <p class="muted">No investor guides yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

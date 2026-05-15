@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static money %}
+{% block title %}{{ equipment.name }} - BuildVest{% endblock %}
+{% block content %}
+<main class="wallet-buy-screen" data-wallet-buy
+      data-estimate-url="{% url 'investments:api_equipment_estimate' equipment.slug %}"
+      data-buy-url="{% url 'investments:api_buy_with_wallet' equipment.slug %}"
+      data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+      data-login-url="{% url 'accounts:login' %}?next={{ request.path }}"
+      data-register-url="{% url 'accounts:register' %}?next={{ request.path }}"
+      data-recharge-url="{{ recharge_url }}">
+  <section class="mobile-inner-shell equipment-buy-shell">
+    <div class="mobile-page-head compact">
+      <a class="round-back" href="{% url 'investments:equipment_list' %}">←</a>
+      <div>
+        <small>Buy with wallet</small>
+        <strong>{{ equipment.name }}</strong>
+      </div>
+      {% if user.is_authenticated %}
+        <a class="wallet-chip" href="{% url 'investments:wallet_recharge' %}">{{ wallet_balance|currency }}</a>
+      {% else %}
+        <a class="wallet-chip" href="{% url 'accounts:login' %}?next={{ request.path }}">Login</a>
+      {% endif %}
+    </div>
+
+    <div class="machine-hero-card">
+      <div class="machine-hero-img">
+        {% if equipment.image %}
+          <img src="{{ equipment.image.url }}" alt="{{ equipment.name }}">
+        {% else %}
+          <img src="{% static 'img/construction-equipment.png' %}" alt="{{ equipment.name }}">
+        {% endif %}
+        <span>{{ equipment.daily_interest_rate|pct }} daily</span>
+      </div>
+      <div class="machine-hero-body">
+        <div class="machine-tags"><span>{{ equipment.get_risk_level_display }} risk</span><span>{{ equipment.location }}</span></div>
+        <h1>{{ equipment.name }}</h1>
+        <p>{{ equipment.description|default:'Construction equipment investment with daily allocations posted by admin.' }}</p>
+        <div class="machine-mini-grid">
+          <div><small>Price / Share</small><b>{{ equipment.price_per_share|currency }}</b></div>
+          <div><small>Available</small><b>{{ equipment.available_slots }} slots</b></div>
+        </div>
+      </div>
+    </div>
+
+    {% if pending_order %}
+      <div class="saved-order-card">
+        <div><strong>Old pending payment</strong><small>You had a manual payment order before wallet recharge was added.</small></div>
+        <a href="{% url 'investments:payment_order_detail' pending_order.order_reference %}">Resume</a>
+      </div>
+    {% endif %}
+
+    <section class="wallet-buy-card">
+      <div class="buy-step-title"><span>1</span><div><strong>Select shares</strong><small>Returns update live.</small></div></div>
+      <form data-wallet-buy-form>
+        {% csrf_token %}
+        <div class="share-control-pro">
+          <button type="button" data-share-minus>−</button>
+          {{ form.shares }}
+          <button type="button" data-share-plus>+</button>
+        </div>
+      </form>
+
+      <div class="return-panel-pro">
+        <small>Total purchase</small>
+        <strong data-estimate-amount>{{ estimate.amount|currency }}</strong>
+        <div class="return-grid-pro">
+          <span><small>Daily</small><b data-estimate-daily>{{ estimate.daily|currency }}</b></span>
+          <span><small>Weekly</small><b data-estimate-weekly>{{ estimate.weekly|currency }}</b></span>
+          <span><small>Monthly</small><b data-estimate-monthly>{{ estimate.monthly|currency }}</b></span>
+        </div>
+      </div>
+
+      <div class="wallet-balance-strip">
+        <span>Wallet balance</span>
+        <strong data-wallet-balance>{{ wallet_balance|currency }}</strong>
+      </div>
+
+      <button class="btn btn-primary btn-block" type="button" data-buy-wallet>Buy Shares</button>
+      <a class="btn btn-soft btn-block" href="{% url 'investments:wallet_recharge' %}">Recharge Wallet</a>
+      <p class="mini-note clean-note">Recharge once, buy shares from your wallet, then admin posts the first daily return after 24 hours.</p>
+    </section>
+  </section>
+</main>
+
+<div class="app-sheet-backdrop" data-buy-backdrop></div>
+<div class="app-bottom-sheet" data-auth-sheet aria-hidden="true">
+  <div class="sheet-handle"></div>
+  <h3>Account required</h3>
+  <p>Login or create an account to buy equipment shares.</p>
+  <div class="sheet-actions two">
+    <a class="btn btn-soft" data-login-link href="#">Login</a>
+    <a class="btn btn-primary" data-register-link href="#">Create Account</a>
+  </div>
+</div>
+<div class="app-bottom-sheet" data-recharge-sheet aria-hidden="true">
+  <div class="sheet-handle"></div>
+  <h3>Recharge needed</h3>
+  <p data-recharge-message>Your wallet balance is not enough for this purchase.</p>
+  <div class="sheet-actions two">
+    <button class="btn btn-soft" type="button" data-close-buy-sheet>Cancel</button>
+    <a class="btn btn-primary" data-recharge-link href="{% url 'investments:wallet_recharge' %}">Recharge</a>
+  </div>
+</div>
+<div class="toast" data-toast></div>
+
+<script>
+(function(){
+  const root=document.querySelector('[data-wallet-buy]'); if(!root) return;
+  const form=document.querySelector('[data-wallet-buy-form]'); const shares=form.querySelector('[name="shares"]');
+  const minus=document.querySelector('[data-share-minus]'); const plus=document.querySelector('[data-share-plus]');
+  const buyBtn=document.querySelector('[data-buy-wallet]'); const toast=document.querySelector('[data-toast]');
+  const backdrop=document.querySelector('[data-buy-backdrop]'); const authSheet=document.querySelector('[data-auth-sheet]'); const rechargeSheet=document.querySelector('[data-recharge-sheet]');
+  const loginLink=document.querySelector('[data-login-link]'); const registerLink=document.querySelector('[data-register-link]'); const rechargeLink=document.querySelector('[data-recharge-link]');
+  const rechargeMsg=document.querySelector('[data-recharge-message]'); const closeBtn=document.querySelector('[data-close-buy-sheet]');
+  if(loginLink) loginLink.href=root.dataset.loginUrl; if(registerLink) registerLink.href=root.dataset.registerUrl;
+  const targets={amount:document.querySelector('[data-estimate-amount]'),daily:document.querySelector('[data-estimate-daily]'),weekly:document.querySelector('[data-estimate-weekly]'),monthly:document.querySelector('[data-estimate-monthly]')};
+  function csrf(){return form.querySelector('[name="csrfmiddlewaretoken"]')?.value||''}
+  function showToast(m){if(!toast)return;toast.textContent=m;toast.classList.add('is-visible');clearTimeout(showToast.t);showToast.t=setTimeout(()=>toast.classList.remove('is-visible'),3200)}
+  function openSheet(sheet){backdrop.classList.add('is-visible');sheet.classList.add('is-visible');sheet.setAttribute('aria-hidden','false')}
+  function closeSheets(){backdrop.classList.remove('is-visible');[authSheet,rechargeSheet].forEach(s=>{if(s){s.classList.remove('is-visible');s.setAttribute('aria-hidden','true')}})}
+  function setShares(d){const min=parseInt(shares.min||'1',10),max=parseInt(shares.max||'9999',10),cur=parseInt(shares.value||min,10);shares.value=Math.max(min,Math.min(max,cur+d));refresh()}
+  async function refresh(){const n=Math.max(1,parseInt(shares.value||'1',10));shares.value=n;try{const r=await fetch(root.dataset.estimateUrl+'?shares='+encodeURIComponent(n));const d=await r.json();const e=d.estimate||d;if(e.amount_display)targets.amount.textContent=e.amount_display;if(e.daily_display)targets.daily.textContent=e.daily_display;if(e.weekly_display)targets.weekly.textContent=e.weekly_display;if(e.monthly_display)targets.monthly.textContent=e.monthly_display}catch(e){}}
+  async function buy(){
+    if(root.dataset.authenticated!=='true'){openSheet(authSheet);return}
+    const fd=new FormData(form); buyBtn.disabled=true; buyBtn.textContent='Processing...';
+    try{const r=await fetch(root.dataset.buyUrl,{method:'POST',headers:{'X-CSRFToken':csrf(),'X-Requested-With':'XMLHttpRequest','Accept':'application/json'},body:fd}); const d=await r.json();
+      if(r.status===402||d.insufficient_balance){ if(rechargeMsg) rechargeMsg.textContent=d.message||'Recharge your wallet first.'; if(rechargeLink) rechargeLink.href=d.recharge_url||root.dataset.rechargeUrl; openSheet(rechargeSheet); return; }
+      if(!r.ok||!d.ok){showToast(d.message||'Could not buy shares.');return}
+      showToast(d.message||'Shares purchased.'); setTimeout(()=>{window.location.href=d.redirect_url||'/dashboard/'},850)
+    }catch(e){showToast('Network error. Please try again.')}finally{buyBtn.disabled=false;buyBtn.textContent='Buy Shares'}
+  }
+  minus&&minus.addEventListener('click',()=>setShares(-1)); plus&&plus.addEventListener('click',()=>setShares(1)); shares&&shares.addEventListener('input',refresh); buyBtn&&buyBtn.addEventListener('click',buy); backdrop&&backdrop.addEventListener('click',closeSheets); closeBtn&&closeBtn.addEventListener('click',closeSheets); refresh();
+})();
+</script>
+{% endblock %}

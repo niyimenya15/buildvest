@@ -1,0 +1,46 @@
+{% extends 'investments/staff/base_staff.html' %}
+{% load money %}
+{% block title %}{{ title }} - BuildVest{% endblock %}
+{% block staff_content %}
+<div class="section-head">
+  <div>
+    <h1 class="section-title">{{ title }}</h1>
+    <p class="section-subtitle">Admin can upload images, add equipment, set price, daily interest, slots, risk level and all investor-facing details.</p>
+  </div>
+  <a class="btn btn-soft" href="{% url 'investments:staff_equipment' %}">Back</a>
+</div>
+<div class="checkout-grid">
+  <div class="card card-pad">
+    <span class="badge">Admin equipment control</span>
+    <h3>Equipment details</h3>
+    <p class="muted">Use clear images and short descriptions. Investors will see the price per share, daily return rate and available slots instantly.</p>
+    <div class="mini-method-grid stacked">
+      <span>Image upload / replacement</span>
+      <span>Price per share</span>
+      <span>Daily interest rate</span>
+      <span>Slots and limits</span>
+    </div>
+    {% if form.instance.pk and form.instance.image %}
+      <div class="payout-summary">
+        <small>Current image</small>
+        <img src="{{ form.instance.image.url }}" alt="{{ form.instance.name }}" style="border-radius:18px;margin-top:10px;max-height:220px;object-fit:cover;width:100%">
+      </div>
+    {% endif %}
+  </div>
+  <div class="card card-pad">
+    <form method="post" enctype="multipart/form-data" class="form-grid">{% csrf_token %}
+      <div class="grid grid-2">
+        {% for field in form %}
+          <div class="form-row {% if field.name == 'description' or field.name == 'image' %}span-2{% endif %}">
+            <label>{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small class="helptext">{{ field.help_text }}</small>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+      </div>
+      <button class="btn btn-primary" type="submit">Save Equipment</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

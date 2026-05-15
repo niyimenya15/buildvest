@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static money %}
+{% block title %}Equipment - BuildVest{% endblock %}
+{% block content %}
+<section class="equipment-market-screen">
+  <div class="container equipment-market-container">
+    <div class="equipment-market-hero">
+      <div>
+        <span class="eyebrow dark">Invest now</span>
+        <h1>Equipment marketplace</h1>
+        <p>Browse construction assets and choose a share package that fits your capital.</p>
+      </div>
+      {% if user.is_authenticated and not user.is_staff %}
+        <a class="wallet-pill balance-pill" href="{% url 'investments:withdrawals' %}">{{ user.profile.wallet_balance|currency }}</a>
+      {% endif %}
+    </div>
+
+    <nav class="bv-category-tabs invest-filter-tabs" aria-label="Investment filters">
+      <a class="{% if selected_tier == 'all' %}is-active{% endif %}" href="{% url 'investments:equipment_list' %}{% if query or category_slug %}?{% if query %}q={{ query|urlencode }}{% endif %}{% if query and category_slug %}&{% endif %}{% if category_slug %}category={{ category_slug|urlencode }}{% endif %}{% endif %}">All</a>
+      <a class="{% if selected_tier == 'starter' %}is-active{% endif %}" href="?tier=starter{% if query %}&q={{ query|urlencode }}{% endif %}{% if category_slug %}&category={{ category_slug|urlencode }}{% endif %}">Starter</a>
+      <a class="{% if selected_tier == 'popular' %}is-active{% endif %}" href="?tier=popular{% if query %}&q={{ query|urlencode }}{% endif %}{% if category_slug %}&category={{ category_slug|urlencode }}{% endif %}">Popular</a>
+      <a class="{% if selected_tier == 'vip' %}is-active{% endif %}" href="?tier=vip{% if query %}&q={{ query|urlencode }}{% endif %}{% if category_slug %}&category={{ category_slug|urlencode }}{% endif %}">VIP</a>
+      <a class="{% if selected_tier == 'high' %}is-active{% endif %}" href="?tier=high{% if query %}&q={{ query|urlencode }}{% endif %}{% if category_slug %}&category={{ category_slug|urlencode }}{% endif %}">High Value</a>
+    </nav>
+
+    <form class="invest-search-card" method="get">
+      {% if selected_tier != 'all' %}<input type="hidden" name="tier" value="{{ selected_tier }}">{% endif %}
+      <input class="input" name="q" value="{{ query }}" placeholder="Search equipment">
+      <select name="category" class="input"><option value="">All categories</option>{% for cat in categories %}<option value="{{ cat.slug }}" {% if category_slug == cat.slug %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}</select>
+      <button class="btn btn-dark" type="submit">Filter</button>
+    </form>
+
+    <div class="invest-equipment-feed">
+      {% for equipment in page.object_list %}
+        <article class="bv-feed-card invest-list-card" data-equipment-card data-slug="{{ equipment.slug }}" data-tier="{% if equipment.price_per_share <= 80000 %}starter{% elif equipment.price_per_share <= 150000 %}popular{% elif equipment.price_per_share <= 200000 %}vip{% else %}high{% endif %}">
+          <a class="bv-feed-image" href="{{ equipment.get_absolute_url }}">
+            {% if equipment.image %}
+              <img src="{{ equipment.image.url }}" alt="{{ equipment.name }}">
+            {% else %}
+              <img src="{% static 'img/construction-equipment.png' %}" alt="{{ equipment.name }}">
+            {% endif %}
+            <span>{{ equipment.daily_interest_rate|pct }} daily</span>
+          </a>
+          <div class="bv-feed-body">
+            <div>
+              <small>{{ equipment.category.name|default:'Equipment' }}</small>
+              <h2>{{ equipment.name }}</h2>
+            </div>
+            <p>{{ equipment.description|default:'Equipment investment with admin-posted daily returns.'|truncatechars:72 }}</p>
+            <div class="bv-feed-meta">
+              <b>{{ equipment.price_per_share|currency }}</b>
+              <span>{{ equipment.available_slots }} slots</span>
+            </div>
+            <a class="bv-invest-pill" href="{{ equipment.get_absolute_url }}">Invest</a>
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty-mobile-card"><strong>No results</strong><span>Try another filter tab or search term.</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}API - BuildVest{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>BuildVest API</h1><p class="section-subtitle">Simple JSON endpoints for mobile apps, Flutter clients and external dashboards.</p></div></section>
+<section class="section"><div class="container grid grid-2">
+  <div class="card card-pad"><span class="badge">Public</span><h3>Equipment list</h3><code>/api/v1/equipment/</code><p class="muted">Returns active equipment, prices, daily rates, available slots and image URLs.</p></div>
+  <div class="card card-pad"><span class="badge">Public</span><h3>Dynamic return estimate</h3><code>/api/v1/equipment/&lt;slug&gt;/estimate/?shares=2</code><p class="muted">Returns total investment plus daily, weekly and monthly earning estimates.</p></div>
+  <div class="card card-pad"><span class="badge">Public</span><h3>Payment methods</h3><code>/api/v1/equipment/&lt;slug&gt;/payment-methods/</code><p class="muted">Returns approved Tanzanian agents and Swahili payment instructions.</p></div>
+  <div class="card card-pad"><span class="badge">Auth</span><h3>Submit payment proof</h3><code>/api/v1/equipment/&lt;slug&gt;/submit-investment/</code><p class="muted">Accepts shares, payment method, transaction reference/message and receipt screenshot.</p></div>
+  <div class="card card-pad"><span class="badge">Auth</span><h3>Investor dashboard</h3><code>/api/v1/dashboard/</code><p class="muted">Returns wallet, totals, investment count and withdrawal status for the logged-in user.</p></div>
+  <div class="card card-pad"><span class="badge">Auth</span><h3>Portfolio</h3><code>/api/v1/portfolio/</code><p class="muted">Returns investments, daily returns, allocation counts, earnings and statuses.</p></div>
+  <div class="card card-pad"><span class="badge">Auth</span><h3>Live notifications</h3><code>/api/v1/notifications/</code><p class="muted">Returns unread count and recent notifications. The web app polls this endpoint live.</p></div>
+  <div class="card card-pad"><span class="badge badge-green">Public</span><h3>Customer care chatbot</h3><code>/api/v1/chatbot/</code><p class="muted">POST a question and receive an answer from dynamic Help Articles.</p></div>
+  <div class="card card-pad"><span class="badge badge-green">Public</span><h3>Help topics</h3><code>/api/v1/help/topics/</code><p class="muted">Returns role-based instructions for public users, investors and staff.</p></div>
+</div></section>
+{% endblock %}

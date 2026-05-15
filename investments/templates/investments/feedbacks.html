@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Investor Feedback - BuildVest{% endblock %}
+
+{% block content %}
+<main class="feedback-page" data-feedback-page>
+  <section class="feedback-hero">
+    <div class="container feedback-hero-grid">
+      <div>
+        <span class="premium-kicker"><i></i> Investor voices</span>
+        <h1>Share your BuildVest experience.</h1>
+        <p>Write your feedback. You may also upload an optional reference image, such as a payout or transaction screenshot, to encourage other investors.</p>
+        <a class="btn btn-glass-dark" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </div>
+      <div class="feedback-phone-card">
+        <div class="feedback-bubble big">Daily returns posted.</div>
+        <div class="feedback-bubble right">Payment verified.</div>
+        <div class="feedback-bubble">Withdrawal received.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container feedback-layout">
+    <div class="feedback-form-card">
+      <div class="premium-section-head">
+        <span>Write feedback</span>
+        <h2>Your opinion matters</h2>
+      </div>
+      <form method="post" enctype="multipart/form-data" data-feedback-form>
+        {% csrf_token %}
+        <div class="form-row">
+          <label>{{ form.display_name.label }}</label>
+          {{ form.display_name }}
+          {% if form.display_name.errors %}<div class="form-error">{{ form.display_name.errors }}</div>{% endif %}
+        </div>
+        <div class="form-row">
+          <label>{{ form.phone.label }}</label>
+          {{ form.phone }}
+          {% if form.phone.errors %}<div class="form-error">{{ form.phone.errors }}</div>{% endif %}
+        </div>
+        <div class="form-row">
+          <label>{{ form.message.label }}</label>
+          {{ form.message }}
+          {% if form.message.errors %}<div class="form-error">{{ form.message.errors }}</div>{% endif %}
+        </div>
+        <div class="form-row">
+          <label>{{ form.reference_image.label }}</label>
+          {{ form.reference_image }}
+          <small class="field-help">Optional. Only approved feedback appears publicly.</small>
+          {% if form.reference_image.errors %}<div class="form-error">{{ form.reference_image.errors }}</div>{% endif %}
+        </div>
+        <button class="btn btn-primary btn-full" type="submit">Submit Feedback</button>
+      </form>
+    </div>
+
+    <div class="feedback-list-card">
+      <div class="premium-section-head">
+        <span>Approved stories</span>
+        <h2>What investors say</h2>
+      </div>
+      <div class="feedback-slider-pro" data-feedback-slider>
+        <div class="feedback-slider-track">
+          {% for item in feedbacks %}
+            <article class="feedback-story-card feedback-slide-pro {% if forloop.first %}is-active{% endif %}" data-feedback-slide>
+              {% if item.reference_image %}<img src="{{ item.reference_image.url }}" alt="{{ item.display_name }} reference">{% endif %}
+              <p>{{ item.message }}</p>
+              <strong>{{ item.display_name }}</strong>
+              <small>{{ item.created_at|date:'M d, Y' }}</small>
+            </article>
+          {% empty %}
+            <div class="empty-state-card">No public feedback yet. Submit yours after using BuildVest.</div>
+          {% endfor %}
+        </div>
+        <div class="feedback-slider-controls">
+          <button type="button" data-feedback-prev aria-label="Previous feedback">←</button>
+          <div class="bv-feedback-dots" data-feedback-dots></div>
+          <button type="button" data-feedback-next aria-label="Next feedback">→</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

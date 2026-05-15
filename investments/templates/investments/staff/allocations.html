@@ -1,0 +1,43 @@
+{% extends 'investments/staff/base_staff.html' %}
+{% load money %}
+{% block title %}Daily Allocations - BuildVest{% endblock %}
+{% block staff_content %}
+<div class="section-head">
+  <div>
+    <h1 class="section-title">Daily allocations</h1>
+    <p class="section-subtitle">Post one return allocation only after 24 hours from approval or the last posted return.</p>
+  </div>
+</div>
+<div class="grid grid-3">
+  <div class="stat-card"><span>Active Investments</span><strong>{{ active_count }}</strong></div>
+  <div class="stat-card"><span>Eligible Now</span><strong>{{ eligible_count }}</strong></div>
+  <div class="stat-card"><span>Minimum Withdrawal</span><strong>{{ minimum_withdrawal|currency }}</strong></div>
+</div>
+<div class="card card-pad" style="margin-top:24px;max-width:860px">
+  <h3>Post daily returns</h3>
+  <form method="post" class="form-grid">
+    {% csrf_token %}
+    <div class="grid grid-2">
+      <div class="form-row"><label>Allocation date</label><input class="input" type="date" name="allocation_date"></div>
+      <div class="form-row"><label>Notes</label><input class="input" name="notes" placeholder="Optional batch note"></div>
+    </div>
+    <button class="btn btn-primary" type="submit">Post Eligible Daily Allocations</button>
+    <p class="muted">Duplicate posting is prevented for the same investment/date. New investments become eligible after 24 hours, then again after every 24 hours.</p>
+  </form>
+</div>
+<div class="card card-pad" style="margin-top:24px">
+  <h3>Recent allocations</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>User</th><th>Equipment</th><th>#</th><th>Amount</th></tr></thead>
+      <tbody>
+        {% for allocation in allocations %}
+          <tr><td>{{ allocation.allocation_date }}</td><td>{{ allocation.user.username }}</td><td>{{ allocation.equipment.name }}</td><td>{{ allocation.allocation_number }}</td><td>{{ allocation.amount|currency }}</td></tr>
+        {% empty %}
+          <tr><td colspan="5">No allocations yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

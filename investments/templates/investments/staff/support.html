@@ -1,0 +1,144 @@
+{% extends 'investments/staff/base_staff.html' %}
+{% block title %}Live Support - BuildVest{% endblock %}
+{% block staff_content %}
+<style>
+  .support-console { display:grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .support-list, .support-chat { background:#fff; border:1px solid var(--line); border-radius: 26px; box-shadow: 0 14px 34px rgba(15,23,42,.07); overflow:hidden; }
+  .support-list-head, .support-chat-head { padding: 16px 18px; border-bottom:1px solid var(--line); background: linear-gradient(135deg, #fff7ed, #fff); }
+  .support-list-head h3, .support-chat-head h3 { margin:0; letter-spacing:-.03em; }
+  .support-list-head p, .support-chat-head p { margin:4px 0 0; color:var(--muted); font-weight:750; font-size:.9rem; }
+  .support-thread-list { max-height: 620px; overflow-y:auto; }
+  .support-thread { display:block; padding: 14px 16px; border-bottom:1px solid var(--line); text-decoration:none; color:var(--ink); }
+  .support-thread:hover, .support-thread.is-active { background:#fff7ed; }
+  .support-thread-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .support-thread strong { font-size:.95rem; }
+  .support-thread small { color:var(--muted); font-weight:750; }
+  .support-thread p { margin:8px 0 0; color:#475569; font-weight:700; font-size:.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .support-unread { min-width:24px; height:24px; border-radius:999px; display:grid; place-items:center; background:#16a34a; color:white; font-size:.78rem; font-weight:1000; }
+  .support-status { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border-radius:999px; background:#ecfdf5; color:#047857; font-weight:900; font-size:.78rem; }
+  .support-dot { width:8px; height:8px; border-radius:999px; background:#22c55e; box-shadow:0 0 0 5px rgba(34,197,94,.15); }
+  .support-chat-head { display:flex; justify-content:space-between; gap:14px; align-items:center; }
+  .support-chat-body { height: 530px; overflow-y:auto; padding: 18px; background: linear-gradient(180deg, #f8fafc, #fff); display:grid; gap:10px; align-content:start; }
+  .support-bubble { max-width: 76%; padding: 12px 14px; border-radius: 20px; line-height:1.5; font-weight:750; white-space:pre-wrap; }
+  .support-bubble .who { display:block; font-size:.74rem; opacity:.75; margin-bottom:4px; font-weight:1000; }
+  .support-bubble.user { justify-self:start; background:white; border:1px solid var(--line); color:#334155; }
+  .support-bubble.bot, .support-bubble.system { justify-self:center; max-width:90%; background:#eef2ff; color:#334155; border:1px solid #c7d2fe; }
+  .support-bubble.staff { justify-self:end; background: linear-gradient(135deg, var(--orange), var(--amber)); color:#111827; }
+  .support-reply { display:grid; grid-template-columns: 1fr auto; gap: 10px; padding: 14px; border-top:1px solid var(--line); background:#fff; }
+  .support-reply input { min-height:52px; border-radius:18px; border:1px solid var(--line); padding:0 14px; font-weight:800; }
+  .support-reply button { border:0; border-radius:18px; padding:0 18px; background:var(--orange); color:white; font-weight:1000; cursor:pointer; }
+  .support-empty { padding: 42px 18px; text-align:center; color:var(--muted); font-weight:800; }
+  @media (max-width: 900px) { .support-console { grid-template-columns: 1fr; } .support-chat-body { height: 450px; } }
+</style>
+
+<div class="section-head">
+  <div>
+    <h1 class="section-title">Live Customer Support</h1>
+    <p class="section-subtitle">Reply to investors directly from the BuildVest chatbot. Messages are delivered live through Django Channels.</p>
+  </div>
+  <span class="support-status"><i class="support-dot"></i> Staff online</span>
+</div>
+
+<div class="support-console" data-staff-support-root>
+  <aside class="support-list">
+    <div class="support-list-head">
+      <h3>Conversations</h3>
+      <p>Open customer care requests.</p>
+    </div>
+    <div class="support-thread-list" data-support-thread-list>
+      {% for conversation in conversations %}
+        <a class="support-thread {% if selected and selected.id == conversation.id %}is-active{% endif %}" href="{% url 'investments:staff_support_detail' conversation.id %}" data-conversation-id="{{ conversation.id }}">
+          <div class="support-thread-top">
+            <strong>{% if conversation.display_name %}{{ conversation.display_name }}{% elif conversation.user %}{{ conversation.user.username }}{% else %}Guest investor{% endif %}</strong>
+            {% if conversation.unread_for_staff %}<span class="support-unread">{{ conversation.unread_for_staff }}</span>{% endif %}
+          </div>
+          <small>#{{ conversation.id }} · {{ conversation.get_status_display }} · {{ conversation.last_message_at|date:'M d H:i' }}</small>
+          <p>{{ conversation.last_message|default:'No messages yet.' }}</p>
+        </a>
+      {% empty %}
+        <div class="support-empty">No support conversations yet.</div>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <section class="support-chat">
+    {% if selected %}
+      <div class="support-chat-head">
+        <div>
+          <h3>{% if selected.display_name %}{{ selected.display_name }}{% elif selected.user %}{{ selected.user.username }}{% else %}Guest investor{% endif %}</h3>
+          <p>Conversation #{{ selected.id }} · {% if selected.user %}{{ selected.user.username }}{% else %}Guest session{% endif %}</p>
+        </div>
+        <form method="post" action="{% url 'investments:staff_close_support' selected.id %}">
+          {% csrf_token %}
+          <button class="btn btn-soft btn-sm" type="submit">Close</button>
+        </form>
+      </div>
+      <div class="support-chat-body" data-staff-chat-messages></div>
+      <form class="support-reply" data-staff-chat-form data-conversation-id="{{ selected.id }}">
+        <input type="text" data-staff-chat-input placeholder="Type your reply to the investor..." autocomplete="off">
+        <button type="submit">Send</button>
+      </form>
+      {{ initial_messages|json_script:"initial-support-messages" }}
+    {% else %}
+      <div class="support-empty">Select a conversation to reply.</div>
+    {% endif %}
+  </section>
+</div>
+
+<script>
+(function () {
+  const form = document.querySelector('[data-staff-chat-form]');
+  const box = document.querySelector('[data-staff-chat-messages]');
+  if (!form || !box) return;
+
+  const conversationId = form.dataset.conversationId;
+  const input = document.querySelector('[data-staff-chat-input]');
+  const initialNode = document.getElementById('initial-support-messages');
+  const initialMessages = initialNode ? JSON.parse(initialNode.textContent || '[]') : [];
+  const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+  const socketUrl = `${protocol}://${window.location.host}/ws/support/staff/${conversationId}/`;
+  let socket;
+
+  function escapeHtml(value) {
+    return String(value || '').replace(/[&<>'"]/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+  }
+
+  function appendMessage(message) {
+    if (!message || !message.body) return;
+    const node = document.createElement('div');
+    node.className = `support-bubble ${message.role || 'user'}`;
+    node.innerHTML = `<span class="who">${escapeHtml(message.sender_name || message.role || 'Message')} · ${escapeHtml(message.created_at || '')}</span>${escapeHtml(message.body).replace(/\n/g, '<br>')}`;
+    box.appendChild(node);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  initialMessages.forEach(appendMessage);
+
+  try {
+    socket = new WebSocket(socketUrl);
+    socket.onmessage = (event) => {
+      const data = JSON.parse(event.data || '{}');
+      if (data.type === 'support.init') {
+        box.innerHTML = '';
+        (data.messages || []).forEach(appendMessage);
+      }
+      if (data.type === 'support.message') appendMessage(data.message);
+    };
+  } catch (error) {
+    console.warn('Support socket failed', error);
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const message = (input.value || '').trim();
+    if (!message) return;
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+      alert('Live connection is not ready. Refresh the page and try again.');
+      return;
+    }
+    socket.send(JSON.stringify({ message }));
+    input.value = '';
+  });
+})();
+</script>
+{% endblock %}

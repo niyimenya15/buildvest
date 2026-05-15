@@ -1,0 +1,238 @@
+{% load static money notifications %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08111f">
+  <title>{% block title %}BuildVest{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=23">
+</head>
+<body class="{% if user.is_authenticated %}app-body{% else %}public-body{% endif %}">
+  {% if user.is_authenticated %}
+    {% unread_notifications_count user as unread_count %}
+    <div class="app-layout">
+      <aside class="app-sidebar" data-sidebar>
+        <div class="sidebar-brand-row">
+          <a class="brand brand-light" href="{% if user.is_staff %}{% url 'investments:staff_dashboard' %}{% else %}{% url 'investments:dashboard' %}{% endif %}">
+            <span class="brand-mark logo-mark"><img src="{% static 'img/buildvest-logo-icon.png' %}" alt="BuildVest"></span><span>BuildVest</span>
+          </a>
+          <button class="sidebar-close" type="button" data-sidebar-close aria-label="Close menu">×</button>
+        </div>
+
+        <div class="investor-card">
+          <div class="avatar-circle">{{ user.username|first|upper }}</div>
+          <div>
+            <small>Logged in as</small>
+            <strong>{{ user.get_full_name|default:user.username }}</strong>
+            {% if user.is_staff %}
+              <span>Administrator</span>
+            {% else %}
+              <span>Investor Account</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <nav class="app-nav" aria-label="App navigation">
+          {% if user.is_staff %}
+            <a href="{% url 'investments:staff_dashboard' %}"><span>⚙</span> Admin Control</a>
+            <a href="{% url 'investments:staff_equipment' %}"><span>🏗️</span> Manage Equipment</a>
+            <a href="{% url 'investments:staff_recharges' %}"><span>＋</span> Recharge Requests</a>
+            <a href="{% url 'investments:staff_investments' %}"><span>▦</span> Investments</a>
+            <a href="{% url 'investments:staff_allocations' %}"><span>⚡</span> Daily Allocations</a>
+            <a href="{% url 'investments:staff_withdrawals' %}"><span>↗</span> Withdrawals</a>
+            <a href="{% url 'investments:staff_support' %}"><span>💬</span> Customer Care</a>
+            <a href="{% url 'investments:staff_feedbacks' %}"><span>★</span> User Feedback</a>
+            <a href="{% url 'investments:notifications' %}"><span>🔔</span> Notifications</a>
+            <a href="{% url 'accounts:profile' %}"><span>◉</span> Profile</a>
+          {% else %}
+            <a href="{% url 'investments:dashboard' %}"><span>⌂</span> Dashboard</a>
+            <a href="{% url 'investments:equipment_list' %}"><span>🏗️</span> Equipment</a>
+            <a href="{% url 'investments:wallet_recharge' %}"><span>＋</span> Recharge</a>
+            <a href="{% url 'investments:portfolio' %}"><span>▦</span> Portfolio</a>
+            <a href="{% url 'investments:withdrawals' %}"><span>↗</span> Wallet</a>
+            <a href="{% url 'investments:referrals' %}"><span>◎</span> Referrals</a>
+            <a href="{% url 'investments:notifications' %}"><span>🔔</span> Notifications</a>
+            <a href="{% url 'accounts:profile' %}"><span>◉</span> Profile</a>
+            <a href="{% url 'investments:help_center' %}"><span>💬</span> Customer Care</a>
+            <a href="{% url 'investments:feedbacks' %}"><span>★</span> Feedback</a>
+          {% endif %}
+        </nav>
+
+        {% if not user.is_staff %}
+          <div class="sidebar-wallet-card">
+            <small>Wallet Balance</small>
+            <strong>{{ user.profile.wallet_balance|currency }}</strong>
+            <a class="mini-link" href="{% url 'investments:wallet_recharge' %}">Recharge now →</a>
+          </div>
+        {% else %}
+          <div class="sidebar-wallet-card admin-card">
+            <small>Admin Workspace</small>
+            <strong>Operations</strong>
+            <a class="mini-link" href="{% url 'investments:staff_investments' %}">Review requests →</a>
+          </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'accounts:logout' %}" class="sidebar-logout">
+          {% csrf_token %}
+          <button class="btn btn-sidebar" type="submit">Logout</button>
+        </form>
+      </aside>
+
+      <div class="sidebar-backdrop" data-sidebar-backdrop></div>
+
+      <div class="app-viewport">
+        <header class="app-topbar">
+          <button class="icon-btn mobile-menu-btn" type="button" data-sidebar-toggle aria-label="Open menu">☰</button>
+          <div class="topbar-title">
+            <small>{% if user.is_staff %}Admin workspace{% else %}Welcome back{% endif %}</small>
+            <strong>{{ user.get_full_name|default:user.username }}</strong>
+          </div>
+          <div class="topbar-actions">
+            {% if user.is_staff %}
+              <a class="wallet-pill admin-pill" href="{% url 'investments:staff_dashboard' %}">Admin</a>
+            {% else %}
+              <a class="wallet-pill" href="{% url 'investments:wallet_recharge' %}">＋ Recharge</a>
+              <a class="wallet-pill balance-pill" href="{% url 'investments:withdrawals' %}">{{ user.profile.wallet_balance|currency }}</a>
+            {% endif %}
+            <button class="icon-btn lang-toggle" type="button" data-lang-toggle aria-label="Change language">EN</button>
+            <div class="notif-wrap" data-notification-root data-api-url="{% url 'investments:api_notifications' %}" data-read-url="{% url 'investments:api_mark_notifications_read' %}" data-clear-url="{% url 'investments:api_clear_notifications' %}">
+              <button class="icon-btn notif-button" type="button" data-notification-button aria-label="Notifications">
+                🔔
+                <span class="notif-dot {% if unread_count == 0 %}is-hidden{% endif %}" data-notification-count>{{ unread_count }}</span>
+              </button>
+              <div class="notif-panel" data-notification-panel hidden>
+                <div class="notif-panel-head">
+                  <strong>Notifications</strong>
+                  <button type="button" data-clear-notifications>Clear</button>
+                </div>
+                <div class="notif-list" data-notification-list>
+                  <div class="notif-empty">Loading...</div>
+                </div>
+                <a class="notif-all" href="{% url 'investments:notifications' %}">View all notifications</a>
+              </div>
+            </div>
+
+            <div class="user-menu-wrap" data-user-menu>
+              <button class="icon-btn user-menu-button" type="button" data-user-menu-toggle aria-label="Open account menu">⋯</button>
+              <div class="user-menu-panel" data-user-menu-panel hidden>
+                <div class="user-menu-head">
+                  <small>Signed in</small>
+                  <strong>{{ user.get_full_name|default:user.username }}</strong>
+                </div>
+                <button type="button" class="user-menu-item" data-lang-toggle>Change Language</button>
+                {% if not user.is_staff %}
+                  <button type="button" class="user-menu-item" data-open-carebot>Customer Care</button>
+                  <a class="user-menu-item" href="https://wa.me/255714464882?text=Hello%20BuildVest%20Care%2C%20I%20need%20help" target="_blank" rel="noopener">WhatsApp Support</a>
+                  <a class="user-menu-item" href="{% url 'investments:feedbacks' %}">Investor Feedback</a>
+                {% endif %}
+                <a class="user-menu-item" href="{% url 'accounts:profile' %}">Profile</a>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                  {% csrf_token %}
+                  <button class="user-menu-item danger" type="submit">Logout</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {% if messages %}
+          <div class="messages app-messages">
+            {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+          </div>
+        {% endif %}
+
+        <main class="app-main">
+  {% else %}
+    <header class="site-header">
+      <div class="container navbar">
+        <a class="brand" href="{% url 'investments:home' %}"><span class="brand-mark logo-mark"><img src="{% static 'img/buildvest-logo-icon.png' %}" alt="BuildVest"></span><span>BuildVest</span></a>
+        <nav class="nav-links">
+          <a href="{% url 'investments:equipment_list' %}">Equipment</a>
+          <a href="{% url 'investments:help_center' %}">Help</a>
+          <a href="{% url 'investments:feedbacks' %}">Feedback</a>
+          <a href="https://wa.me/255714464882?text=Hello%20BuildVest%20Care%2C%20I%20need%20help" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="{% url 'accounts:login' %}">Investor Login</a>
+        </nav>
+        <div class="nav-actions">
+          <button class="btn btn-soft lang-btn" type="button" data-lang-toggle>EN</button>
+          <a class="btn btn-soft" href="{% url 'accounts:login' %}">Login</a>
+          <a class="btn btn-primary" href="{% url 'accounts:register' %}">Start Investing</a>
+        </div>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+
+  {% if user.is_authenticated %}
+        </main>
+      </div>
+    </div>
+
+    <nav class="mobile-tabbar" aria-label="Mobile navigation">
+      {% if user.is_staff %}
+        <a href="{% url 'investments:staff_dashboard' %}"><span>⚙</span><small>Admin</small></a>
+        <a href="{% url 'investments:staff_equipment' %}"><span>🏗️</span><small>Equipment</small></a>
+        <a href="{% url 'investments:staff_recharges' %}"><span>＋</span><small>Recharge</small></a>
+        <a href="{% url 'investments:staff_allocations' %}"><span>⚡</span><small>Returns</small></a>
+        <a href="{% url 'investments:staff_support' %}"><span>💬</span><small>Support</small></a>
+      {% else %}
+        <a href="{% url 'investments:dashboard' %}"><span>⌂</span><small>Home</small></a>
+        <a href="{% url 'investments:equipment_list' %}"><span>🏗️</span><small>Invest</small></a>
+        <a href="{% url 'investments:wallet_recharge' %}"><span>＋</span><small>Recharge</small></a>
+        <a href="{% url 'investments:withdrawals' %}"><span>↗</span><small>Wallet</small></a>
+        <a href="{% url 'accounts:profile' %}"><span>◉</span><small>Mine</small></a>
+      {% endif %}
+    </nav>
+  {% else %}
+    <footer class="footer">
+      <div class="container footer-grid">
+        <div><strong>BuildVest</strong><br><span>Construction equipment investment platform.</span></div>
+        <div>Manual payments. Daily allocations. Live customer care.</div>
+      </div>
+    </footer>
+  {% endif %}
+
+
+  {% if not user.is_staff %}
+
+  <div class="carebot" data-carebot data-api-url="{% url 'investments:api_chatbot' %}">
+    <section class="carebot-panel" data-carebot-panel hidden aria-label="BuildVest customer care chat">
+      <header class="carebot-head">
+        <div>
+          <strong>BuildVest Care</strong>
+          <small>Live customer care. Staff replies appear here in real time.</small>
+        </div>
+        <button type="button" data-carebot-close aria-label="Close chat">×</button>
+      </header>
+      <div class="carebot-messages" data-carebot-messages>
+        <div class="carebot-msg bot">Hi! Send your message here. BuildVest support staff will reply live when online.</div>
+      </div>
+      <div class="carebot-suggestions">
+        <button type="button" data-chat-suggestion="What is BuildVest?">BuildVest</button>
+        <button type="button" data-chat-suggestion="How do I invest?">Invest</button>
+        <button type="button" data-chat-suggestion="How do I pay?">Payment</button>
+        <button type="button" data-chat-suggestion="When can I withdraw?">Withdraw</button>
+      </div>
+      <form class="carebot-form" data-carebot-form>
+        {% csrf_token %}
+        <input type="text" data-carebot-input placeholder="Type your question..." autocomplete="off">
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </div>
+  {% endif %}
+
+  <script src="{% static 'js/app.js' %}?v=23"></script>
+</body>
+</html>

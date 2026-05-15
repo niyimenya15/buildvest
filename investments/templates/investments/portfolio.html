@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% load money %}
+{% block title %}Portfolio - BuildVest{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1>My portfolio</h1><p class="section-subtitle">All investment requests and active equipment shares.</p></div></section>
+<section class="section"><div class="container card card-pad"><div class="table-wrap"><table><thead><tr><th>Equipment</th><th>Shares</th><th>Amount</th><th>Daily Rate</th><th>Daily Return</th><th>Allocations</th><th>Earned</th><th>Status</th></tr></thead><tbody>{% for inv in investments %}<tr><td>{{ inv.equipment.name }}</td><td>{{ inv.shares }}</td><td>{{ inv.amount|currency }}</td><td>{{ inv.daily_rate|pct }}</td><td>{{ inv.daily_return_amount|currency }}</td><td>{{ inv.allocation_count }}</td><td>{{ inv.total_earned|currency }}</td><td><span class="badge">{{ inv.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="8">No portfolio records.</td></tr>{% endfor %}</tbody></table></div></div></section>
+{% endblock %}

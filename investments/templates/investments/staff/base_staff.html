@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="admin-zone">
+  <div class="admin-subnav">
+    <a href="{% url 'investments:staff_dashboard' %}">Overview</a>
+    <a href="{% url 'investments:staff_equipment' %}">Equipment</a>
+    <a href="{% url 'investments:staff_recharges' %}">Recharge Requests</a>
+    <a href="{% url 'investments:staff_investments' %}">Investments</a>
+    <a href="{% url 'investments:staff_allocations' %}">Daily Allocations</a>
+    <a href="{% url 'investments:staff_withdrawals' %}">Withdrawals</a>
+    <a href="{% url 'investments:staff_support' %}">Live Support</a>
+  </div>
+  {% block staff_content %}{% endblock %}
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load money %}
+{% block title %}Recharge Instructions - BuildVest{% endblock %}
+{% block content %}
+<section class="mobile-inner-shell recharge-screen">
+  <div class="mobile-page-head compact">
+    <a class="round-back" href="{% url 'investments:wallet_recharge' %}">←</a>
+    <div><small>Recharge order</small><strong>{{ recharge.order_reference }}</strong></div>
+    <span class="wallet-chip">{{ recharge.amount|currency }}</span>
+  </div>
+
+  <div class="instruction-card-pro">
+    <div class="sheet-title no-margin"><div class="pay-logo {{ method.theme|default:'yas' }}-logo">{{ method.logo|default:'PAY' }}</div><div><h3>{{ recharge.payment_agent_label }}</h3><p>Pay this amount then upload proof.</p></div></div>
+    <div class="instruction-box dark-text">
+      Lipa {{ recharge.amount|currency }} kwenda namba {{ recharge.payment_agent_phone }}.
+
+      Jina la wakala: {{ recharge.payment_agent_name }}
+
+      Baada ya kutuma pesa, upload screenshot ya muamala au paste ujumbe wa muamala hapa chini. Admin akiverify, balance itaingia kwenye account yako.
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="recharge-form-card">
+    {% csrf_token %}
+    <label class="form-row-pro"><span>{{ form.payment_reference.label }}</span>{{ form.payment_reference }}{% if form.payment_reference.errors %}<small class="form-error">{{ form.payment_reference.errors }}</small>{% endif %}</label>
+    <label class="form-row-pro"><span>{{ form.payment_proof.label }}</span>{{ form.payment_proof }}{% if form.payment_proof.errors %}<small class="form-error">{{ form.payment_proof.errors }}</small>{% endif %}</label>
+    <label class="form-row-pro"><span>{{ form.transaction_message.label }}</span>{{ form.transaction_message }}{% if form.transaction_message.errors %}<small class="form-error">{{ form.transaction_message.errors }}</small>{% endif %}</label>
+    {% if form.non_field_errors %}<div class="message error">{{ form.non_field_errors }}</div>{% endif %}
+    <button class="btn btn-primary btn-block" type="submit">Submit Recharge Proof</button>
+  </form>
+</section>
+{% endblock %}

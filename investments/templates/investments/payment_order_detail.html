@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static money %}
+{% block title %}Payment Order {{ investment.order_reference }} - BuildVest{% endblock %}
+{% block content %}
+<style>
+  .order-app{min-height:calc(100vh - 70px);padding:12px 10px 96px;background:radial-gradient(circle at 100% 0%,rgba(34,197,94,.14),transparent 34%),radial-gradient(circle at 0% 0%,rgba(255,122,26,.16),transparent 32%),linear-gradient(180deg,#fff7ed 0%,#f8fafc 45%,#edf2f7 100%)}
+  .order-shell{width:min(1040px,100%);margin:0 auto}.order-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}.order-back{display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border-radius:999px;background:#fff;color:#0f172a;text-decoration:none;font-weight:900;box-shadow:0 10px 28px rgba(15,23,42,.08)}.saved-pill{padding:10px 13px;border-radius:999px;background:#052e1a;color:#dcfce7;font-size:12px;font-weight:1000}
+  .order-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:14px;align-items:start}.panel{background:rgba(255,255,255,.95);border:1px solid rgba(15,23,42,.08);border-radius:30px;box-shadow:0 22px 55px rgba(15,23,42,.10);overflow:hidden}.summary-img{height:245px;background:#fff;overflow:hidden}.summary-img img{width:100%;height:100%;object-fit:cover;display:block}.pad{padding:16px}.tag{display:inline-flex;padding:8px 11px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:12px;font-weight:1000;margin-bottom:9px}.order-title{margin:0;color:#07111f;font-size:clamp(24px,4vw,34px);line-height:1.05;letter-spacing:-.04em}.muted{color:#64748b;font-weight:700;line-height:1.5}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}.metric{padding:13px;border-radius:18px;background:#f8fafc;border:1px solid rgba(15,23,42,.08)}.metric small{display:block;color:#64748b;font-size:11px;font-weight:900;margin-bottom:5px}.metric strong{display:block;color:#0f172a;font-size:16px}.pay-box{border-radius:26px;padding:15px;background:linear-gradient(135deg,#07111f,#1f2937);color:#fff;margin-top:14px}.pay-box small{display:block;color:rgba(255,255,255,.7);font-size:11px;font-weight:900;margin-bottom:5px}.pay-box strong{display:block;font-size:30px;letter-spacing:-.05em}.agent-card{display:flex;gap:12px;align-items:center;margin-top:12px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:12px}.pay-logo{width:50px;height:50px;border-radius:18px;display:grid;place-items:center;font-size:12px;font-weight:1000}.yas-logo{background:linear-gradient(135deg,#ff8a00,#ffd000);color:#1f2937}.airtel-logo{background:linear-gradient(135deg,#ff1f2d,#b00012);color:#fff}.mpesa-logo{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff}.agent-card b{display:block;color:#fff}.agent-card span{display:block;color:#ffd500;font-weight:1000}.instruction{white-space:pre-line;border-radius:22px;background:#fff7ed;border:1px dashed rgba(255,122,26,.35);padding:14px;color:#7c2d12;font-weight:850;line-height:1.55;margin:12px 0}.form-row{margin-bottom:12px}.form-row label{display:block;color:#0f172a;font-size:13px;font-weight:950;margin:0 0 7px}.form-row input,.form-row textarea{width:100%;border:1px solid rgba(15,23,42,.10);border-radius:18px;background:#fff;min-height:52px;padding:12px 14px;outline:none;color:#0f172a;font-weight:750}.form-row textarea{min-height:110px;resize:vertical}.btn{border:0;min-height:54px;border-radius:18px;padding:0 18px;font-weight:1000;cursor:pointer;text-decoration:none;display:inline-grid;place-items:center}.btn-primary{width:100%;color:#fff;background:linear-gradient(135deg,#ff7a1a,#ff9f1c);box-shadow:0 16px 32px rgba(255,122,26,.28)}.form-error{margin-top:7px;color:#dc2626;font-size:12px;font-weight:850}.note{margin:10px 0 0;color:#64748b;font-size:12px;font-weight:750;line-height:1.45}.message.error{border-radius:18px;padding:12px;margin-bottom:12px;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;font-weight:850}
+  @media(max-width:850px){.order-grid{grid-template-columns:1fr}.summary-img{height:220px}.pad{padding:13px}.panel{border-radius:26px}.order-top{position:sticky;top:8px;z-index:20}.saved-pill{display:none}}
+  @media(max-width:520px){.metrics{grid-template-columns:1fr}.pay-box strong{font-size:26px}}
+</style>
+
+<main class="order-app" data-proof-root data-submit-url="{% url 'investments:api_submit_payment_proof' investment.order_reference %}" data-dashboard-url="{% url 'investments:dashboard' %}">
+  <div class="order-shell">
+    <div class="order-top">
+      <a class="order-back" href="{% url 'investments:dashboard' %}">← Dashboard</a>
+      <div class="saved-pill">Saved order: {{ investment.order_reference }}</div>
+    </div>
+
+    <div class="order-grid">
+      <section class="panel">
+        <div class="summary-img">
+          {% if equipment.image %}<img src="{{ equipment.image.url }}" alt="{{ equipment.name }}">{% else %}<img src="{% static 'img/construction-equipment.png' %}" alt="{{ equipment.name }}">{% endif %}
+        </div>
+        <div class="pad">
+          <span class="tag">Awaiting payment proof</span>
+          <h1 class="order-title">{{ equipment.name }}</h1>
+          <p class="muted">This order is saved. You can leave the system, pay manually, then come back to this page to upload proof.</p>
+          <div class="metrics">
+            <div class="metric"><small>Shares</small><strong>{{ investment.shares }}</strong></div>
+            <div class="metric"><small>Daily Return</small><strong>{{ investment.daily_return_amount|currency }}</strong></div>
+            <div class="metric"><small>Per Week</small><strong>{{ investment.daily_return_amount|mul:7|currency }}</strong></div>
+            <div class="metric"><small>Payout</small><strong>Wallet request</strong></div>
+          </div>
+          <div class="pay-box">
+            <small>Amount to pay</small>
+            <strong>{{ investment.amount|currency }}</strong>
+            <div class="agent-card">
+              <div class="pay-logo {{ method.theme|default:'yas' }}-logo">{{ method.logo|default:'PAY' }}</div>
+              <div><b>{{ investment.payment_agent_label }}</b><span>{{ investment.payment_agent_phone }}</span><small>{{ investment.payment_agent_name }}</small></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel pad">
+        <h2 class="order-title" style="font-size:24px;">Payment instructions</h2>
+        <div class="instruction">{% if method.swahili_message %}{{ method.swahili_message }}{% else %}Lipa kwenda namba iliyoonyeshwa upande wa kushoto. Ukimaliza, upload screenshot ya muamala au paste ujumbe wa muamala hapa chini.{% endif %}</div>
+
+        {% if form.errors %}<div class="message error">Please upload a receipt screenshot or paste the transaction message. {{ form.non_field_errors }}</div>{% endif %}
+        <form method="post" enctype="multipart/form-data" data-proof-form>
+          {% csrf_token %}
+          <div class="form-row"><label>{{ form.payment_reference.label }}</label>{{ form.payment_reference }}{% if form.payment_reference.errors %}<div class="form-error">{{ form.payment_reference.errors }}</div>{% endif %}</div>
+          <div class="form-row"><label>{{ form.payment_proof.label }}</label>{{ form.payment_proof }}{% if form.payment_proof.errors %}<div class="form-error">{{ form.payment_proof.errors }}</div>{% endif %}</div>
+          <div class="form-row"><label>{{ form.transaction_message.label }}</label>{{ form.transaction_message }}{% if form.transaction_message.errors %}<div class="form-error">{{ form.transaction_message.errors }}</div>{% endif %}</div>
+          <button class="btn btn-primary" type="submit" data-submit-proof>Submit for Verification</button>
+          <p class="note">After submission, you will receive a notification and return to your dashboard.</p>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+ const root=document.querySelector('[data-proof-root]'); if(!root) return; const form=document.querySelector('[data-proof-form]'); const btn=document.querySelector('[data-submit-proof]');
+ function csrf(){return form.querySelector('[name="csrfmiddlewaretoken"]')?.value||''}
+ form.addEventListener('submit',async(e)=>{ if(!root.dataset.submitUrl)return; e.preventDefault(); const old=btn.textContent; btn.disabled=true; btn.textContent='Submitting...'; try{const r=await fetch(root.dataset.submitUrl,{method:'POST',headers:{'X-CSRFToken':csrf(),'Accept':'application/json','X-Requested-With':'XMLHttpRequest'},body:new FormData(form)}); const d=await r.json(); if(!r.ok||!d.ok){alert(d.message||'Please check your payment proof.'); btn.disabled=false; btn.textContent=old; return} window.location.href=d.redirect_url||root.dataset.dashboardUrl;}catch(err){alert('Network error. Please try again.'); btn.disabled=false; btn.textContent=old;}});
+})();
+</script>
+{% endblock %}
